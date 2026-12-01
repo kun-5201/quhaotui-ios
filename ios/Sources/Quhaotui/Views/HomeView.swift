@@ -55,6 +55,12 @@ struct HomeView: View {
     @State private var ads: [HelpAd] = []
     @State private var didShowPauseAlert = false
 
+    // MARK: - 自定义头像与名称（v1.0.6，本机存储）
+
+    @AppStorage(ProfileStore.displayNameKey) private var displayName = ""
+    @AppStorage(ProfileStore.avatarVersionKey) private var avatarVersion = 0
+    @State private var headerAvatar: UIImage?
+
     private var hasMore: Bool {
         if totalCount > 0 { return tasks.count < totalCount }
         return lastPageCount == 10 && !tasks.isEmpty
@@ -76,6 +82,9 @@ struct HomeView: View {
         }
         .refreshable { await initialLoad() }
         .task { await initialLoad() }
+        .task(id: avatarVersion) {
+            headerAvatar = ProfileStore.loadAvatar()
+        }
         .task(id: keywords) {
             guard filtersReady else { return }
             try? await Task.sleep(nanoseconds: 500_000_000)
@@ -90,7 +99,12 @@ struct HomeView: View {
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .settings:
-                SettingsSheetView(onOpenService: { activeSheet = .service })
+                SettingsSheetView(
+                    onOpenService: { activeSheet = .service },
+                    onOpenProfile: { activeSheet = .profile }
+                )
+            case .profile:
+                ProfileEditView()
             case .service:
                 ServiceSheetView(onOpenURL: { url in openSafari(url) })
             case .ads:
@@ -146,13 +160,38 @@ struct HomeView: View {
                 }
             }
             HStack(spacing: 12) {
-                // UserInfo 无头像字段，用系统图标占位，不编头像 URL。
-                Image(systemName: "person.circle.fill")
-                    .resizable()
-                    .frame(width: 44, height: 44)
-                    .foregroundColor(.gray)
-                Text(appState.userInfo?.maskedMobile ?? "未设置手机号")
-                    .font(.headline)
+                // 自定义头像：有就显示本地头像，没有沿用系统图标占位。
+                // 点头像或名称进「头像与名称」编辑页。
+                Button(action: { activeSheet = .profile }) {
+                    Group {
+                        if let headerAvatar {
+                            Image(uiImage: headerAvatar)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 44, height: 44)
+                                .clipShape(Circle())
+                        } else {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .frame(width: 44, height: 44)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                Button(action: { activeSheet = .profile }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(displayName.isEmpty ? (appState.userInfo?.maskedMobile ?? "未设置手机号") : displayName)
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        if !displayName.isEmpty {
+                            Text(appState.userInfo?.maskedMobile ?? "")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
                 Spacer()
                 Button(action: { activeSheet = .settings }) {
                     Image(systemName: "gearshape")
@@ -740,6 +779,7 @@ struct HomeView: View {
 
 private enum ActiveSheet: Identifiable {
     case settings
+    case profile
     case service
     case ads
     case speedUp(TaskItem)
@@ -752,6 +792,7 @@ private enum ActiveSheet: Identifiable {
     var id: String {
         switch self {
         case .settings: return "settings"
+        case .profile: return "profile"
         case .service: return "service"
         case .ads: return "ads"
         case .speedUp(let task): return "speedup-\(task.id)"
@@ -1317,12 +1358,17 @@ struct SettingsSheetView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) private var dismiss
     var onOpenService: () -> Void
+    var onOpenProfile: () -> Void
 
     @State private var confirmLogout = false
 
     var body: some View {
         NavigationStack {
             List {
+                Button("头像与名称") {
+                    dismiss()
+                    onOpenProfile()
+                }
                 Button("提现账号") {
                     dismiss()
                     appState.navigate(to: .withdrawAccounts)
