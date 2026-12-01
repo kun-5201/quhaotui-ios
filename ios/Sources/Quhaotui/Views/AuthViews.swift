@@ -104,7 +104,7 @@ private struct CaptchaRow: View {
     @State private var showZoom = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             // 图文验证码字符是大写字母+数字（站方图里如 X52Q）；
             // iOS 键盘默认小写，输小写服务端不认，所以输入即转大写，
             // 键盘也直接弹大写字母盘，用户照图上看到的输就行。
@@ -114,27 +114,35 @@ private struct CaptchaRow: View {
                 .textInputAutocapitalization(.characters)
                 .keyboardType(.asciiCapable)
                 .disableAutocorrection(true)
-            // 图放大约 1.2 倍：原图 120×40，字符重叠、干扰线多，小图很难认清；
-            // 点图换一张，点放大镜放大看。图一换就清空输入框——
-            // 旧码对不上新图，留着只会让用户反复拿旧码去试新图。
+            // 图默认就放大显示：原图只有 120×40，字符重叠、干扰线多，
+            // 小图根本认不清，这是用户反复报错的主因；放大后直接看清，
+            // 不用再去找放大镜。点图或点「换一张」都换一张新的，
+            // 图一换就清空输入框——旧码对不上新图，留着只会让用户
+            // 反复拿旧码去试新图。
             CaptchaImageView(imageString: captcha.image) {
                 Task { code = ""; await captcha.refresh(appState: appState) }
             }
-            .frame(width: 132, height: 44)
+            .frame(maxWidth: .infinity)
+            .frame(height: 96)
             .background(Color(.secondarySystemBackground))
             .cornerRadius(8)
             .onTapGesture {
                 Task { code = ""; await captcha.refresh(appState: appState) }
             }
-            Button {
-                showZoom = true
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.title3)
+            HStack(spacing: 16) {
+                Button("换一张") {
+                    Task { code = ""; await captcha.refresh(appState: appState) }
+                }
+                .font(.footnote)
+                Button("放大看") {
+                    showZoom = true
+                }
+                .font(.footnote)
+                Spacer()
+                Text("点图也可换一张")
+                    .font(.caption)
                     .foregroundColor(.secondary)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("放大验证码")
         }
         .sheet(isPresented: $showZoom) {
             CaptchaZoomSheet(captcha: captcha, code: $code)
