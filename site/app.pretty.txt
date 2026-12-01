@@ -1,0 +1,667 @@
+(function(){
+var e={
+798:function(e,t,n){
+"use strict";
+n.d(t,{
+k:function(){
+return c
+}
+
+}
+);
+var o=n(2261),r=n(144),i=n(7149),a=n(9325);
+const c=(0,o.nY)("useUserStore",()=>{
+const e=(0,r.KR)({
+user_id:"",mobile:"",balance:"0",total_expend:"",total_put:"",status:"",xht_customer_service:"",problemItem:{
+
+}
+,editHandle:!1
+}
+),t=()=>{
+(0,i.F_)().then(t=>{
+console.log(t),200===t.code&&(e.value=t.data)
+}
+)
+}
+,n=()=>{
+e.value={
+user_id:"",mobile:"",balance:"0",total_expend:"",total_put:"",status:"",xht_customer_service:"",problemItem:{
+
+}
+,editHandle:!1
+}
+
+}
+,o=async e=>{
+const n=await(0,i.ww)(e);
+if(200===n.code){
+t();
+const e=window.location.hash,n=e.replace("#",""),[o,r]=n.split("?");
+if(r){
+const e=new URLSearchParams(r),t=e.get("key");
+if(t){
+e.delete("key");
+const t=e.toString(),n=o+(t?"?"+t:"");
+a.A.replace(n).then(()=>{
+console.log("路由跳转成功,当前路径:",a.A.currentRoute.value.path)
+}
+).catch(e=>{
+console.error("路由跳转失败:",e)
+}
+)
+}
+
+}
+return!0
+}
+return!1
+}
+;
+return{
+userInfo:e,getUserInfo:t,secretLogin:o,clearUserInfo:n
+}
+
+}
+)
+}
+,3042:function(e,t,n){
+"use strict";
+var o=n(5130),r=n(2261),i=n(5921),a=n(6768),c=n(4232);
+function u(e,t,n,o,r,i){
+const u=(0,a.g2)("router-view");
+return(0,a.uX)(),(0,a.CE)("main",{
+class:(0,c.C4)({
+"pc-layout":!o.isStatisticsPage
+}
+)
+}
+,[(0,a.bF)(u,null,{
+default:(0,a.k6)(({
+Component:e
+}
+)=>[((0,a.uX)(),(0,a.Wv)(a.PR,{
+include:["home"]
+}
+,[((0,a.uX)(),(0,a.Wv)((0,a.$y)(e)))],1024))]),_:1
+}
+)],2)
+}
+var s=n(1387),l={
+name:"App",setup(){
+const e=(0,s.lq)(),t=(0,a.EW)(()=>"/statistics"===e.path||"/AgentLogin"===e.path);
+return{
+isStatisticsPage:t
+}
+
+}
+
+}
+;
+function d(){
+let e=navigator.userAgent||navigator.vendor||window.opera,t=/android/i.test(e),n=/iphone|ipad|ipod/i.test(e),o=/windows phone/i.test(e),r=/blackberry/i.test(e),i=/opera mini/i.test(e),a=t||n||o||r||i;
+return a
+}
+d()?console.log("移动端"):console.log("PC端");
+var f=n(1241);
+const m=(0,f.A)(l,[["render",u]]);
+var p=m,h=n(9325),b=(n(2241),n(6571),n(8628),n(798)),g=n(5650),v=n(5186);
+n(4188);
+const w=(0,o.Ef)(p),y=(0,r.Ey)(),P=(0,i.H)();
+y.use(P),w.use(y),w.use(h.A),w.use(g.A,{
+locale:v.A
+}
+),w.mount("#app"),h.A.beforeEach((e,t,n)=>{
+const o=(0,b.k)();
+e.query?.key?o.secretLogin({
+key:e.query.key
+}
+):(document.title="趣好推",n())
+}
+)
+}
+,5720:function(e,t,n){
+"use strict";
+var o=n(4373),r=n(9325),i=n(4677),a=n(798);
+o.A.defaults.headers.post["Content-Type"]="application/x-www-form-urlencoded;
+charset=UTF-8";
+const c=()=>window.location.origin,u=o.A.create({
+baseURL:c(),timeout:5e3
+}
+);
+u.interceptors.request.use(e=>{
+e.url&&e.url.includes("/PutTask/batchCreate")&&(e.timeout=3e4);
+const t=localStorage.getItem("token");
+return t&&(e.headers["token"]=`${
+t
+}
+`),e
+}
+,e=>{
+console.log(e),Promise.reject(e)
+}
+),u.interceptors.response.use(e=>{
+const t=e.data;
+return 200===t.code?t:-2e3===t.code?((0,i.P0)("登录失效，请重新登录"),(0,a.k)().clearUserInfo(),r.A.replace({
+path:"/login"
+}
+),t):((0,i.P0)({
+message:t.msg,zIndex:9999
+}
+),t)
+}
+,e=>(console.log("err"+e),"ECONNABORTED"===e.code&&e.message.includes("timeout")&&(0,i.P0)({
+message:"请求超时，请刷新页面稍后重试",zIndex:9999
+}
+),Promise.reject(e))),t.A=u
+}
+,6571:function(){
+const e=32;
+function t(){
+const t=document.documentElement.clientWidth/375;
+let n=2;
+document.documentElement.clientWidth>768&&(n=1),document.documentElement.style.fontSize=e*Math.min(t,n)+"px"
+}
+t(),window.onresize=function(){
+t()
+}
+
+}
+,7149:function(e,t,n){
+"use strict";
+n.d(t,{
+BL:function(){
+return i
+}
+,F_:function(){
+return a
+}
+,Uk:function(){
+return l
+}
+,YT:function(){
+return f
+}
+,ZP:function(){
+return d
+}
+,fl:function(){
+return c
+}
+,iD:function(){
+return r
+}
+,kz:function(){
+return u
+}
+,lO:function(){
+return s
+}
+,ww:function(){
+return m
+}
+,z8:function(){
+return p
+}
+
+}
+);
+var o=n(5720);
+function r(e){
+return o.A.post("/Login/login",e)
+}
+function i(e){
+return o.A.post("/Agent/login",e)
+}
+function a(e){
+return o.A.get("/User/getUserInfo")
+}
+function c(e){
+return o.A.post("/Login/sendSmsCode",e)
+}
+function u(e){
+return o.A.post("/Login/register",e)
+}
+function s(e){
+return o.A.post("/Login/resetPwdSmsCode",e)
+}
+function l(e){
+return o.A.post("/User/restPassword",e)
+}
+function d(e){
+return o.A.post("/User/bindPassword",e)
+}
+function f(e){
+return o.A.post("/Login/resetPwdByMobile",e)
+}
+function m(e){
+return o.A.get("/Login/HelpUserpasswordFree",{
+params:e
+}
+)
+}
+function p(){
+return o.A.get("/login/getCaptcha")
+}
+
+}
+,9325:function(e,t,n){
+"use strict";
+var o=n(1387);
+const r=[{
+path:"/login",name:"login",component:()=>Promise.all([n.e(673),n.e(232),n.e(107)]).then(n.bind(n,6469)),meta:{
+title:"登录"
+}
+
+}
+,{
+path:"/register",name:"register",component:()=>Promise.all([n.e(673),n.e(232),n.e(340)]).then(n.bind(n,9984)),meta:{
+title:"注册"
+}
+
+}
+,{
+path:"/",redirect:"/home",meta:{
+title:"首页"
+}
+
+}
+,{
+path:"/home",name:"home",component:()=>Promise.all([n.e(673),n.e(272),n.e(961),n.e(381)]).then(n.bind(n,2245)),meta:{
+title:"首页",KeepAlive:!0
+}
+
+}
+,{
+path:"/recharge",name:"recharge",component:()=>Promise.all([n.e(673),n.e(695)]).then(n.bind(n,3695)),meta:{
+title:"充值"
+}
+
+}
+,{
+path:"/paySuccess",name:"paySuccess",component:()=>n.e(882).then(n.bind(n,2600)),meta:{
+title:"充值成功"
+}
+
+}
+,{
+path:"/record",name:"record",component:()=>Promise.all([n.e(272),n.e(891)]).then(n.bind(n,4615)),meta:{
+title:"明细"
+}
+
+}
+,{
+path:"/withdraw",name:"withdraw",component:()=>Promise.all([n.e(673),n.e(356)]).then(n.bind(n,1720)),meta:{
+title:"提现"
+}
+
+}
+,{
+path:"/Placement",name:"Placement",component:()=>Promise.all([n.e(673),n.e(272),n.e(233)]).then(n.bind(n,7233)),meta:{
+title:"新增投放"
+}
+
+}
+,{
+path:"/invite",name:"invite",component:()=>Promise.all([n.e(961),n.e(866)]).then(n.bind(n,8416)),meta:{
+title:"邀请"
+}
+
+}
+,{
+path:"/forgetPassword",name:"forgetPassword",component:()=>Promise.all([n.e(673),n.e(570)]).then(n.bind(n,6570)),meta:{
+title:"忘记密码"
+}
+
+}
+,{
+path:"/editPassword",name:"editPassword",component:()=>Promise.all([n.e(673),n.e(141)]).then(n.bind(n,3141)),meta:{
+title:"修改密码"
+}
+
+}
+,{
+path:"/bindPassword",name:"bindPassword",component:()=>Promise.all([n.e(673),n.e(335)]).then(n.bind(n,9335)),meta:{
+title:"绑定密码"
+}
+
+}
+,{
+path:"/problem",name:"problem",component:()=>n.e(143).then(n.bind(n,3524)),meta:{
+title:"常见问题"
+}
+
+}
+,{
+path:"/problemDetail",name:"problemDetail",component:()=>n.e(280).then(n.bind(n,3280)),meta:{
+title:"问题详情"
+}
+
+}
+,{
+path:"/withdrawUser",name:"withdrawUser",component:()=>Promise.all([n.e(673),n.e(615)]).then(n.bind(n,460)),meta:{
+title:"提现账号"
+}
+
+}
+,{
+path:"/detail",name:"detail",component:()=>n.e(988).then(n.bind(n,2988)),meta:{
+title:"提现账号"
+}
+
+}
+,{
+path:"/AgentLogin",name:"AgentLogin",component:()=>n.e(682).then(n.bind(n,3682)),meta:{
+title:"登录"
+}
+
+}
+,{
+path:"/statistics",component:()=>n.e(985).then(n.bind(n,1985)),meta:{
+title:"统计"
+}
+,children:[{
+path:"",name:"statistics",component:()=>n.e(75).then(n.bind(n,1075))
+}
+]
+}
+],i=(0,o.aE)({
+history:(0,o.Bt)(),routes:r
+}
+);
+t.A=i
+}
+
+}
+,t={
+
+}
+;
+function n(o){
+var r=t[o];
+if(void 0!==r)return r.exports;
+var i=t[o]={
+exports:{
+
+}
+
+}
+;
+return e[o].call(i.exports,i,i.exports,n),i.exports
+}
+n.m=e,function(){
+var e=[];
+n.O=function(t,o,r,i){
+if(!o){
+var a=1/0;
+for(l=0;
+l<e.length;
+l++){
+o=e[l][0],r=e[l][1],i=e[l][2];
+for(var c=!0,u=0;
+u<o.length;
+u++)(!1&i||a>=i)&&Object.keys(n.O).every(function(e){
+return n.O[e](o[u])
+}
+)?o.splice(u--,1):(c=!1,i<a&&(a=i));
+if(c){
+e.splice(l--,1);
+var s=r();
+void 0!==s&&(t=s)
+}
+
+}
+return t
+}
+i=i||0;
+for(var l=e.length;
+l>0&&e[l-1][2]>i;
+l--)e[l]=e[l-1];
+e[l]=[o,r,i]
+}
+
+}
+(),function(){
+n.n=function(e){
+var t=e&&e.__esModule?function(){
+return e["default"]
+}
+:function(){
+return e
+}
+;
+return n.d(t,{
+a:t
+}
+),t
+}
+
+}
+(),function(){
+n.d=function(e,t){
+for(var o in t)n.o(t,o)&&!n.o(e,o)&&Object.defineProperty(e,o,{
+enumerable:!0,get:t[o]
+}
+)
+}
+
+}
+(),function(){
+n.f={
+
+}
+,n.e=function(e){
+return Promise.all(Object.keys(n.f).reduce(function(t,o){
+return n.f[o](e,t),t
+}
+,[]))
+}
+
+}
+(),function(){
+n.u=function(e){
+return"assets/"+e+"."+{
+75:"0f2976c1",107:"f243b041",141:"8d31b202",143:"c9f4e2ef",232:"84dbe3f7",233:"8d0871f5",272:"c6b13a92",280:"c51c5152",335:"a702f69b",340:"20e60db7",356:"468372ae",381:"4610109b",570:"4572e8d4",615:"9142e554",673:"e2053bda",682:"4ff790b6",695:"be3c9cf6",866:"437b0721",882:"a6832f22",891:"859cd254",961:"0214d14d",985:"d518eee1",988:"9a8eeb03"
+}
+[e]+".js"
+}
+
+}
+(),function(){
+n.miniCssF=function(e){
+return"css/"+e+"."+{
+75:"8b85b1df",107:"3b722420",141:"b5ac6f21",143:"2432eb47",233:"cb970a70",280:"64370fc7",335:"d5e7c957",340:"6011f729",356:"2244fd64",381:"b00133d0",570:"5ab0bc54",615:"3b764392",682:"7ed90e3f",695:"218f6b73",866:"5ba03462",882:"9feac3e0",891:"0f651ad4",985:"bae111f9",988:"fc37fbb6"
+}
+[e]+".css"
+}
+
+}
+(),function(){
+n.g=function(){
+if("object"===typeof globalThis)return globalThis;
+try{
+return this||new Function("return this")()
+}
+catch(e){
+if("object"===typeof window)return window
+}
+
+}
+()
+}
+(),function(){
+n.o=function(e,t){
+return Object.prototype.hasOwnProperty.call(e,t)
+}
+
+}
+(),function(){
+var e={
+
+}
+,t="fun-push:";
+n.l=function(o,r,i,a){
+if(e[o])e[o].push(r);
+else{
+var c,u;
+if(void 0!==i)for(var s=document.getElementsByTagName("script"),l=0;
+l<s.length;
+l++){
+var d=s[l];
+if(d.getAttribute("src")==o||d.getAttribute("data-webpack")==t+i){
+c=d;
+break
+}
+
+}
+c||(u=!0,c=document.createElement("script"),c.charset="utf-8",c.timeout=120,n.nc&&c.setAttribute("nonce",n.nc),c.setAttribute("data-webpack",t+i),c.src=o),e[o]=[r];
+var f=function(t,n){
+c.onerror=c.onload=null,clearTimeout(m);
+var r=e[o];
+if(delete e[o],c.parentNode&&c.parentNode.removeChild(c),r&&r.forEach(function(e){
+return e(n)
+}
+),t)return t(n)
+}
+,m=setTimeout(f.bind(null,void 0,{
+type:"timeout",target:c
+}
+),12e4);
+c.onerror=f.bind(null,c.onerror),c.onload=f.bind(null,c.onload),u&&document.head.appendChild(c)
+}
+
+}
+
+}
+(),function(){
+n.r=function(e){
+"undefined"!==typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{
+value:"Module"
+}
+),Object.defineProperty(e,"__esModule",{
+value:!0
+}
+)
+}
+
+}
+(),function(){
+n.p=""
+}
+(),function(){
+if("undefined"!==typeof document){
+var e=function(e,t,o,r,i){
+var a=document.createElement("link");
+a.rel="stylesheet",a.type="text/css",n.nc&&(a.nonce=n.nc);
+var c=function(n){
+if(a.onerror=a.onload=null,"load"===n.type)r();
+else{
+var o=n&&n.type,c=n&&n.target&&n.target.href||t,u=new Error("Loading CSS chunk "+e+" failed.\n("+o+": "+c+")");
+u.name="ChunkLoadError",u.code="CSS_CHUNK_LOAD_FAILED",u.type=o,u.request=c,a.parentNode&&a.parentNode.removeChild(a),i(u)
+}
+
+}
+;
+return a.onerror=a.onload=c,a.href=t,o?o.parentNode.insertBefore(a,o.nextSibling):document.head.appendChild(a),a
+}
+,t=function(e,t){
+for(var n=document.getElementsByTagName("link"),o=0;
+o<n.length;
+o++){
+var r=n[o],i=r.getAttribute("data-href")||r.getAttribute("href");
+if("stylesheet"===r.rel&&(i===e||i===t))return r
+}
+var a=document.getElementsByTagName("style");
+for(o=0;
+o<a.length;
+o++){
+r=a[o],i=r.getAttribute("data-href");
+if(i===e||i===t)return r
+}
+
+}
+,o=function(o){
+return new Promise(function(r,i){
+var a=n.miniCssF(o),c=n.p+a;
+if(t(a,c))return r();
+e(o,c,null,r,i)
+}
+)
+}
+,r={
+524:0
+}
+;
+n.f.miniCss=function(e,t){
+var n={
+75:1,107:1,141:1,143:1,233:1,280:1,335:1,340:1,356:1,381:1,570:1,615:1,682:1,695:1,866:1,882:1,891:1,985:1,988:1
+}
+;
+r[e]?t.push(r[e]):0!==r[e]&&n[e]&&t.push(r[e]=o(e).then(function(){
+r[e]=0
+}
+,function(t){
+throw delete r[e],t
+}
+))
+}
+
+}
+
+}
+(),function(){
+var e={
+524:0
+}
+;
+n.f.j=function(t,o){
+var r=n.o(e,t)?e[t]:void 0;
+if(0!==r)if(r)o.push(r[2]);
+else{
+var i=new Promise(function(n,o){
+r=e[t]=[n,o]
+}
+);
+o.push(r[2]=i);
+var a=n.p+n.u(t),c=new Error,u=function(o){
+if(n.o(e,t)&&(r=e[t],0!==r&&(e[t]=void 0),r)){
+var i=o&&("load"===o.type?"missing":o.type),a=o&&o.target&&o.target.src;
+c.message="Loading chunk "+t+" failed.\n("+i+": "+a+")",c.name="ChunkLoadError",c.type=i,c.request=a,r[1](c)
+}
+
+}
+;
+n.l(a,u,"chunk-"+t,t)
+}
+
+}
+,n.O.j=function(t){
+return 0===e[t]
+}
+;
+var t=function(t,o){
+var r,i,a=o[0],c=o[1],u=o[2],s=0;
+if(a.some(function(t){
+return 0!==e[t]
+}
+)){
+for(r in c)n.o(c,r)&&(n.m[r]=c[r]);
+if(u)var l=u(n)
+}
+for(t&&t(o);
+s<a.length;
+s++)i=a[s],n.o(e,i)&&e[i]&&e[i][0](),e[i]=0;
+return n.O(l)
+}
+,o=self["webpackChunkfun_push"]=self["webpackChunkfun_push"]||[];
+o.forEach(t.bind(null,0)),o.push=t.bind(null,o.push.bind(o))
+}
+();
+var o=n.O(void 0,[504],function(){
+return n(3042)
+}
+);
+o=n.O(o)
+}
+)();
+
+//# sourceMappingURL=app.170080d0.js.map

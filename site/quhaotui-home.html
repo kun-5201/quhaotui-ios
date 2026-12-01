@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣创传媒</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #444;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: #fafbfc;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .header {
+            background: #1e2a3a;
+            color: #fff;
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 100;
+        }
+        .header-inner {
+            max-width: 1200px; margin: 0 auto; padding: 0 24px;
+            height: 64px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { font-size: 20px; font-weight: 700; letter-spacing: 2px; }
+        .logo span { color: #64b5f6; }
+        .nav { display: flex; gap: 28px; }
+        .nav a { font-size: 14px; color: #b0bec5; transition: color 0.3s; }
+        .nav a:hover { color: #fff; }
+
+        .hero {
+            margin-top: 64px;
+            background: #1e2a3a;
+            color: #fff;
+            padding: 100px 24px 90px;
+            text-align: center;
+        }
+        .hero h1 { font-size: 38px; font-weight: 300; letter-spacing: 4px; margin-bottom: 16px; }
+        .hero h1 strong { font-weight: 700; color: #64b5f6; }
+        .hero p { color: #90a4ae; font-size: 16px; max-width: 540px; margin: 0 auto 36px; }
+        .hero-btn {
+            display: inline-block; padding: 12px 44px;
+            border: 1px solid #64b5f6; color: #64b5f6;
+            border-radius: 4px; font-size: 14px; letter-spacing: 2px;
+            transition: background 0.3s, color 0.3s;
+        }
+        .hero-btn:hover { background: #64b5f6; color: #fff; }
+
+        .section { max-width: 1200px; margin: 0 auto; padding: 80px 24px; }
+        .section-title { text-align: center; font-size: 26px; font-weight: 600; color: #1e2a3a; margin-bottom: 8px; letter-spacing: 2px; }
+        .section-desc { text-align: center; color: #999; font-size: 14px; margin-bottom: 50px; letter-spacing: 1px; }
+
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+        }
+        .about-grid p { color: #666; font-size: 15px; margin-bottom: 14px; }
+        .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .stat-item { background: #f0f4f8; border-radius: 8px; padding: 24px; text-align: center; }
+        .stat-item .num { font-size: 32px; font-weight: 700; color: #1e2a3a; }
+        .stat-item .label { font-size: 13px; color: #999; margin-top: 4px; }
+
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .service-card {
+            background: #fff; border-radius: 4px; padding: 36px 24px;
+            border: 1px solid #eef2f7;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .service-card:hover { border-color: #64b5f6; box-shadow: 0 4px 20px rgba(30,42,58,0.06); }
+        .service-card h3 { font-size: 17px; margin-bottom: 8px; color: #1e2a3a; }
+        .service-card p { font-size: 14px; color: #999; }
+
+        .contact-bar {
+            background: #1e2a3a; padding: 48px 24px; text-align: center; color: #fff;
+        }
+        .contact-bar p { font-size: 15px; color: #90a4ae; margin-bottom: 20px; }
+        .contact-bar .btn {
+            display: inline-block; padding: 10px 36px;
+            background: #64b5f6; color: #fff; border-radius: 4px; font-size: 14px;
+            transition: opacity 0.3s;
+        }
+        .contact-bar .btn:hover { opacity: 0.85; }
+
+        .footer {
+            background: #151f2b; color: #78909c; text-align: center; padding: 28px 24px;
+            margin-top: auto;
+        }
+        .footer p { font-size: 13px; }
+        .footer .icp { margin-top: 6px; font-size: 12px; }
+        .footer .icp a { color: #64b5f6; transition: color 0.3s; }
+        .footer .icp a:hover { color: #fff; }
+
+        @media (max-width: 768px) {
+            .nav { display: none; }
+            .hero h1 { font-size: 26px; }
+            .about-grid, .services-grid { grid-template-columns: 1fr; }
+            .section { padding: 48px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">趣创<span>传媒</span></div>
+            <nav class="nav">
+                <a href="#hero">首页</a>
+                <a href="#about">关于</a>
+                <a href="#services">业务</a>
+                <a href="#contact">联系</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <h1>专注 · <strong>专业</strong> · 共赢</h1>
+        <p>以技术驱动创新，以服务缔造信赖，赋能企业数字化转型升级</p>
+        <a href="#contact" class="hero-btn">联 系 我 们</a>
+    </section>
+
+    <section class="section" id="about">
+        <h2 class="section-title">关于我们</h2>
+        <p class="section-desc">ABOUT US</p>
+        <div class="about-grid">
+            <div>
+                <p>公司成立于2018年，深耕企业数字化服务领域，是一家以技术创新为核心驱动力的科技企业。我们始终致力于为多行业客户提供高效、稳定、安全的数字化转型解决方案。</p>
+                <p>多年来，我们持续构建完善的服务体系与专业的技术团队，业务覆盖系统开发、平台建设、技术咨询等领域，凭借扎实的技术实力与优质服务，赢得了广大客户的长期信赖。</p>
+            </div>
+            <div class="about-stats">
+                <div class="stat-item"><div class="num">500+</div><div class="label">合作客户</div></div>
+                <div class="stat-item"><div class="num">98%</div><div class="label">客户满意率</div></div>
+                <div class="stat-item"><div class="num">10+</div><div class="label">行业覆盖</div></div>
+                <div class="stat-item"><div class="num">7年</div><div class="label">行业经验</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="services" style="background:#fff; border-radius:0;">
+        <h2 class="section-title">核心业务</h2>
+        <p class="section-desc">BUSINESS</p>
+        <div class="services-grid">
+            <div class="service-card">
+                <h3>系统开发</h3>
+                <p>提供企业级定制系统开发服务，覆盖后端架构设计、前端交互体验与数据管理体系建设</p>
+            </div>
+            <div class="service-card">
+                <h3>平台建设</h3>
+                <p>从前期规划到顺利上线，全流程为企业构建高效、稳定的线上业务平台</p>
+            </div>
+            <div class="service-card">
+                <h3>技术咨询</h3>
+                <p>提供技术选型评估、系统架构设计、性能调优等全方位专业咨询</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="contact-bar" id="contact">
+        <div class="info-card">
+            <h3>📧 电子邮箱</h3>
+            <p>payquchuang@126.com</p>
+        </div>
+        <p>期待与您携手，共创数字化未来</p>
+<!--        <a href="https://quhaotui.com/" class="btn">联系我们</a>-->
+    </div>
+
+    <footer class="footer">
+        <p>© 2026 趣创 版权所有</p>
+        <p class="icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">蜀ICP备2025138800号-1</a></p>
+    </footer>
+</body>
+</html>
