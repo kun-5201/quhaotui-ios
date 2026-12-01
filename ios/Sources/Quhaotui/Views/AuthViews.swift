@@ -289,6 +289,9 @@ struct LoginView: View {
     @State private var password = ""
     @State private var smsCode = ""
     @State private var captchaCode = ""
+    // 诊断：记录上次提交的图文验证码和 key，失败时显示在图下面，
+    // 用户截张图就能直接对出图和码是否一致。
+    @State private var lastSubmitDebug = ""
     @State private var agreed = false
     @State private var showAgreement = false
     @State private var isBusy = false
@@ -322,6 +325,13 @@ struct LoginView: View {
                         SecureField("请输入密码", text: limitedBinding($password, maxLength: 20))
                             .textFieldStyle(.roundedBorder)
                         CaptchaRow(captcha: captcha, code: $captchaCode)
+                    }
+
+                    if !lastSubmitDebug.isEmpty {
+                        Text(lastSubmitDebug)
+                            .font(.caption)
+                            .foregroundColor(.red)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     AgreementCheckRow(agreed: $agreed, showAgreement: $showAgreement)
@@ -393,8 +403,9 @@ struct LoginView: View {
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
-            captchaCode = ""
-            await captcha.refresh(appState: appState)
+            // 诊断：失败后先不换图、不清空，把这次提交的码和 key 记下来
+            // 显示在图下面，截张图就能直接对出图和码是否一致。
+            lastSubmitDebug = "上次提交：码 \(captchaCode) · key 尾号 \(captcha.key.suffix(4)) · \(error.localizedDescription)"
         }
     }
 
@@ -440,11 +451,9 @@ struct LoginView: View {
             let data = try await QuAPI.login(form: form)
             handleLoginSuccess(appState: appState, data: data)
         } catch {
-            // 登录失败即刷新图文验证码（站方 code 203 的处理；
-            // QuAPI 对一切非 200 都抛错，203 无法单独区分，故失败都刷新）。
             appState.toast(error.localizedDescription)
-            captchaCode = ""
-            await captcha.refresh(appState: appState)
+            // 诊断：同上，失败先不换图，记下这次提交的码和 key。
+            lastSubmitDebug = "上次提交：码 \(captchaCode) · key 尾号 \(captcha.key.suffix(4)) · \(error.localizedDescription)"
         }
     }
 }
