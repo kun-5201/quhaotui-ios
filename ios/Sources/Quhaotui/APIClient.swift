@@ -211,7 +211,9 @@ enum QuAPI {
 
     /// 图文验证码：返回 data {image, key}。
     static func getCaptcha() async throws -> Any {
-        try await get(path: "/login/getCaptcha")
+        // 站方验证码接口偶尔慢（云端浏览器实测首次打开曾超时），超时放宽到 15 秒，
+        // 避免图还没回来就报获取失败；其他接口仍 5 秒。
+        try await get(path: "/login/getCaptcha", timeout: 15)
     }
 
     static func logout() async throws -> Any {

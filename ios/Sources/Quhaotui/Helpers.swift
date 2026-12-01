@@ -252,12 +252,22 @@ struct CaptchaImageView: View {
         let raw = imageString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else { failed = true; return }
         if raw.hasPrefix("http"), let url = URL(string: raw) {
+            // 图是 URL 时：不走缓存（同一地址可能对应不同 key 的图，
+            // 缓存会把旧图贴到新 key 上，输对了也报图形码错误），
+            // 且回包时只认当前这张图，慢回来的旧图不覆盖新图。
+            let wanted = imageString
             Task {
-                if let (data, _) = try? await URLSession.shared.data(from: url),
+                var request = URLRequest(url: url)
+                request.cachePolicy = .reloadIgnoringLocalCacheData
+                if let (data, _) = try? await URLSession.shared.data(for: request),
                    let image = UIImage(data: data) {
-                    await MainActor.run { uiImage = image }
+                    await MainActor.run {
+                        if imageString == wanted { uiImage = image }
+                    }
                 } else {
-                    await MainActor.run { failed = true }
+                    await MainActor.run {
+                        if imageString == wanted { failed = true }
+                    }
                 }
             }
             return

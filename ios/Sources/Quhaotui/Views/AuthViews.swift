@@ -12,13 +12,16 @@ import SwiftUI
 // MARK: - 本文件内共用的小工具
 
 /// 限长输入绑定：手机号只留数字并截到 11 位，密码截到 20 位，图文验证码截到 6 位，短信验证码截到 8 位。
-private func limitedBinding(_ value: Binding<String>, maxLength: Int, digitsOnly: Bool = false) -> Binding<String> {
+private func limitedBinding(_ value: Binding<String>, maxLength: Int, digitsOnly: Bool = false, uppercased: Bool = false) -> Binding<String> {
     Binding(
         get: { value.wrappedValue },
         set: { newValue in
             var text = newValue
             if digitsOnly {
                 text = text.filter { $0.isNumber }
+            }
+            if uppercased {
+                text = text.uppercased()
             }
             value.wrappedValue = String(text.prefix(maxLength))
         }
@@ -101,9 +104,14 @@ private struct CaptchaRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TextField("请输入图文验证码", text: limitedBinding($code, maxLength: 6))
+            // 图文验证码字符是大写字母+数字（站方图里如 X52Q）；
+            // iOS 键盘默认小写，输小写服务端不认，所以输入即转大写，
+            // 键盘也直接弹大写字母盘，用户照图上看到的输就行。
+            TextField("请输入图文验证码", text: limitedBinding($code, maxLength: 6, uppercased: true))
                 .textFieldStyle(.roundedBorder)
                 .autocapitalization(.none)
+                .textInputAutocapitalization(.characters)
+                .keyboardType(.asciiCapable)
                 .disableAutocorrection(true)
             CaptchaImageView(imageString: captcha.image) {
                 Task { await captcha.refresh(appState: appState) }

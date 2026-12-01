@@ -570,7 +570,7 @@ chunk 985 里错误提示框 `Z.value ? …"新密码与旧密码不能相同！
 
 无参数。返回 `{image, key}`。代码用法：`W.value = e.data.image` 直接赋给 `<img src>`，`G.captcha_key = e.data.key`；点图刷新；失败弹「图文验证码获取失败，请重试！」。
 
-`image` 的格式：**未确认**。代码里没有给 `image` 拼任何前缀（如 `data:image/...;base64,`），是原样赋给 `img src` 的；静态代码无法判断服务端返回的是 data URI、完整 URL 还是裸 base64——若是裸 base64 则按此代码无法显示。需实测一次响应体才能定。`key` 的用途：随登录/注册/发码提交（`captcha_key`）。
+`image` 的格式：**已确认（2026-12-02 云端浏览器实测）**：`data:image/png;base64,` 开头的 data URI，PNG，120×40；`key` 为 14 位纯数字（如 17961569264459），每次请求都变，具有时效性。App 按 data URI 解码即可。
 
 ### 8.4 发短信验证码
 
