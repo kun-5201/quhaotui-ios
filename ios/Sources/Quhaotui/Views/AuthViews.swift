@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 
 // MARK: - 登录 / 注册 / 密码相关页面
 //
@@ -271,191 +272,102 @@ struct AgreementSheet: View {
 
 // MARK: - 登录页
 
-/// 登录页（路由 /login，未登录时的根页）。
-/// 两档切换（底部「其它登录方式」切换）：
-/// - 密码登录：手机号 11 位 + 密码最长 20 位 + 图文验证码 6 位
-/// - 验证码登录：手机号 + 图文验证码 + 短信验证码 8 位，60 秒倒计时
-/// 密码档与验证码档互斥传参：密码档不传 code，验证码档不传 password。
-/// 站方行为：切换档位时清空图文验证码并刷新；登录失败（code 203 含在内，
-/// QuAPI 对一切非 200 都抛错、无法区分 203）时同样刷新图文验证码。
+/// 登录页（路由 /login，未登录时的根页），v1.0.4 改走站方原页。
+///
+/// 原生登录的图文验证码在 App 里 100% 被服务端拒（v1.0.0–v1.0.3 三版都修不通）：
+/// 同样的码+key、同样的请求构造、同样的 UA、同样的 token 头，curl 直连全部通过；
+/// 服务端、手机号、请求格式、缓存、token 头逐一实测排除；只剩手机端运行时网络
+/// 这一层无法从本机复现（key 疑似绑定请求 IP，手机 5G 下取码与提交走不同出口）。
+/// 根因未定位前不再盲猜：登录这一步改用 WKWebView 打开站方自己的登录页，
+/// 站方自己的 JS 在里面取码、发短信、提交——这条路用户在手机浏览器上已验证
+/// 能登上（2026-12-02 03:42）。App 只从 localStorage 读 token，登上后其余
+/// 全部功能仍是原生界面，不是套壳。做法同哲风壁纸 v2.1.8（用户在那边亲口定
+/// 的“调取他是怎么认苹果的浏览器登录”）。
 @MainActor
 struct LoginView: View {
     @EnvironmentObject var appState: AppState
-    @StateObject private var captcha = CaptchaState()
-    @StateObject private var smsCountdown = SmsCountdown()
+    @StateObject private var webViewBox = WebViewBox()
+    @State private var didSucceed = false
+    @State private var webKey = UUID()
 
-    @State private var isSmsMode = false
-    @State private var mobile = ""
-    @State private var password = ""
-    @State private var smsCode = ""
-    @State private var captchaCode = ""
-    // 诊断：记录上次提交的图文验证码和 key，失败时显示在图下面，
-    // 用户截张图就能直接对出图和码是否一致。
-    @State private var lastSubmitDebug = ""
-    @State private var agreed = false
-    @State private var showAgreement = false
-    @State private var isBusy = false
+    private static let loginURL = URL(string: "https://helpuser.quhaotui.com/#/login")!
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    Text("趣好推")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    TextField("请输入手机号", text: limitedBinding($mobile, maxLength: 11, digitsOnly: true))
-                        .textFieldStyle(.roundedBorder)
-                        .keyboardType(.numberPad)
-
-                    if isSmsMode {
-                        CaptchaRow(captcha: captcha, code: $captchaCode)
-                        HStack(spacing: 12) {
-                            TextField("请输入短信验证码", text: limitedBinding($smsCode, maxLength: 8, digitsOnly: true))
-                                .textFieldStyle(.roundedBorder)
-                                .keyboardType(.numberPad)
-                            Button(smsCountdown.buttonTitle) {
-                                Task { await sendSmsCode() }
-                            }
-                            .buttonStyle(.bordered)
-                            .disabled(smsCountdown.isCounting || isBusy)
-                        }
-                    } else {
-                        SecureField("请输入密码", text: limitedBinding($password, maxLength: 20))
-                            .textFieldStyle(.roundedBorder)
-                        CaptchaRow(captcha: captcha, code: $captchaCode)
-                    }
-
-                    if !lastSubmitDebug.isEmpty {
-                        Text(lastSubmitDebug)
-                            .font(.caption)
-                            .foregroundColor(.red)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    AgreementCheckRow(agreed: $agreed, showAgreement: $showAgreement)
-
-                    SubmitButton(title: "登录", isBusy: isBusy) {
-                        Task { await submitLogin() }
-                    }
-
-                    HStack {
-                        NavigationLink("忘记密码？") {
-                            ForgetPasswordView()
-                        }
-                        .font(.footnote)
-                        Spacer()
-                        NavigationLink("新用户注册") {
-                            RegisterView()
-                        }
-                        .font(.footnote)
-                    }
-
-                    Divider()
-
-                    Button(isSmsMode ? "其它登录方式：密码登录" : "其它登录方式：验证码登录") {
-                        switchMode()
-                    }
-                    .font(.footnote)
-
-                    NavigationLink("代理登录") {
-                        AgentLoginView()
-                    }
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                }
-                .padding()
+        VStack(spacing: 0) {
+            Text("登录使用站方原页，验证码在页内完成；登录成功后自动回到 App，其余功能均为原生界面。")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+            QuhaotuiSiteWebView(url: Self.loginURL, box: webViewBox)
+                .id(webKey)
+            HStack {
+                Button("回到登录页") { webKey = UUID() }
+                Spacer()
+                Button("刷新") { webKey = UUID() }
             }
-            .navigationTitle("登录")
-            .navigationBarTitleDisplayMode(.inline)
-            .task {
-                await captcha.refresh(appState: appState)
-            }
-            .sheet(isPresented: $showAgreement) {
-                AgreementSheet()
+            .font(.footnote)
+            .padding(.horizontal)
+            .padding(.vertical, 6)
+        }
+        .navigationTitle("登录")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            while !Task.isCancelled, !didSucceed {
+                if await checkLoginFromWebView() { break }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
     }
 
-    /// 切换登录档位：按站方做法清空图文验证码并刷新一张新的。
-    private func switchMode() {
-        isSmsMode.toggle()
-        captchaCode = ""
-        Task { await captcha.refresh(appState: appState) }
-    }
-
-    /// 发短信验证码：先校验手机号与图文验证码（站方顺序），
-    /// 倒计时先起，失败时停掉倒计时并刷新图文验证码，错误直接 toast。
-    private func sendSmsCode() async {
-        guard !mobile.isEmpty else {
-            appState.toast("请输入手机号码！")
-            return
-        }
-        guard !captchaCode.isEmpty else {
-            appState.toast("请输入图文验证码！")
-            return
-        }
-        smsCountdown.start()
-        do {
-            _ = try await QuAPI.sendSmsCode(mobile: mobile, captchaCode: captchaCode, captchaKey: captcha.key)
-            appState.toast(QuAPI.lastServerMessage ?? "短信验证码已发送")
-        } catch {
-            smsCountdown.stop()
-            appState.toast(error.localizedDescription)
-            // 诊断：失败后先不换图、不清空，把这次提交的码和 key 记下来
-            // 显示在图下面，截张图就能直接对出图和码是否一致。
-            lastSubmitDebug = "上次提交：码 \(captchaCode) · key 尾号 \(captcha.key.suffix(4)) · \(error.localizedDescription)"
-        }
-    }
-
-    private func submitLogin() async {
-        guard !isBusy else { return }
-        guard !mobile.isEmpty else {
-            appState.toast("请输入手机号码！")
-            return
-        }
-        if isSmsMode {
-            guard !smsCode.isEmpty else {
-                appState.toast("请输入验证码！")
-                return
-            }
-        } else {
-            guard !password.isEmpty else {
-                appState.toast("请输入密码！")
-                return
+    /// 每 2 秒从 WebView 的 localStorage 里取 token；读到就登录成功。
+    /// 分支按站方自己的跳转判断：#/bindPassword → 绑定密码；#/statistics →
+    /// 代理统计页；其余（#/home）直接进首页。ContentView 见 isLoggedIn 为真
+    /// 自动切到首页，这里不用 dismiss。
+    private func checkLoginFromWebView() async -> Bool {
+        guard !didSucceed, let webView = webViewBox.webView else { return false }
+        let token: String? = await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript("localStorage.getItem('token')") { result, _ in
+                continuation.resume(returning: result as? String)
             }
         }
-        guard !captchaCode.isEmpty else {
-            appState.toast("请输入图文验证码！")
-            return
+        guard let token, !token.isEmpty else { return false }
+        didSucceed = true
+        let url = webView.url?.absoluteString ?? ""
+        let _ = appState.auth.applyLoginData(["token": token])
+        clearStoredInviteParams()
+        if url.contains("#/bindPassword") {
+            appState.navigate(to: .bindPassword)
+        } else if url.contains("#/statistics") {
+            appState.agentLanding = true
         }
-        guard agreed else {
-            appState.toast("请阅读并勾选用户协议！")
-            return
-        }
-        isBusy = true
-        defer { isBusy = false }
-        var form: [String: String] = [
-            "mobile": mobile,
-            "captcha_code": captchaCode,
-            "captcha_key": captcha.key,
-        ]
-        if isSmsMode {
-            form["code"] = smsCode
-        } else {
-            form["password"] = password
-        }
-        form.merge(storedInviteParams()) { _, new in new }
-        do {
-            let data = try await QuAPI.login(form: form)
-            handleLoginSuccess(appState: appState, data: data)
-        } catch {
-            appState.toast(error.localizedDescription)
-            // 诊断：同上，失败先不换图，记下这次提交的码和 key。
-            lastSubmitDebug = "上次提交：码 \(captchaCode) · key 尾号 \(captcha.key.suffix(4)) · \(error.localizedDescription)"
-        }
+        return true
     }
+}
+
+/// 持有 WKWebView 的盒子：UIViewRepresentable 的 makeUIView 里把建好的
+/// WebView 交出来，供 SwiftUI 侧的 localStorage 轮询用。
+private final class WebViewBox: ObservableObject {
+    var webView: WKWebView?
+}
+
+/// 站方登录页的 WKWebView（系统浏览器内核，默认手机 UA）：
+/// 站方自己的登录流程（手机号/短信/图文验证码、注册、忘记密码、代理登录）
+/// 全程在里面跑，App 不插手，只从 localStorage 读 token。
+private struct QuhaotuiSiteWebView: UIViewRepresentable {
+    let url: URL
+    let box: WebViewBox
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        box.webView = webView
+        webView.load(URLRequest(url: url))
+        return webView
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
 // MARK: - 注册页
