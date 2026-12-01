@@ -271,7 +271,7 @@ struct TaskItem: Hashable {
 
 /// 资金明细 GET /Recharge/consumeRecord 单项。
 struct ConsumeRecord: Identifiable {
-    var id: String { "\(type ?? "")-\(createTime ?? "")-\(correlationId ?? "")" }
+    var id: String { "\(type.map(String.init) ?? "")-\(createTime ?? "")-\(correlationId ?? "")" }
     var type: Int?
     var typeStr: String?
     var money: Double?

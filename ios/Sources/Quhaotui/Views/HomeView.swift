@@ -772,7 +772,7 @@ private struct AlertData: Identifiable {
     var primaryAction: (() -> Void)? = nil
 }
 
-private enum TaskAction {
+enum TaskAction {
     case openDetail
     case edit
     case cancel

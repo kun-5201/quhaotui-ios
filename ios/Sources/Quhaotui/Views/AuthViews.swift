@@ -319,7 +319,7 @@ struct LoginView: View {
         smsCountdown.start()
         do {
             _ = try await QuAPI.sendSmsCode(mobile: mobile, captchaCode: captchaCode, captchaKey: captcha.key)
-            appState.toast("短信验证码已发送")
+            appState.toast(QuAPI.lastServerMessage ?? "短信验证码已发送")
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
@@ -464,7 +464,7 @@ struct RegisterView: View {
         smsCountdown.start()
         do {
             _ = try await QuAPI.sendSmsCode(mobile: mobile, captchaCode: captchaCode, captchaKey: captcha.key)
-            appState.toast("短信验证码已发送")
+            appState.toast(QuAPI.lastServerMessage ?? "短信验证码已发送")
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
@@ -615,7 +615,7 @@ struct ForgetPasswordView: View {
         smsCountdown.start()
         do {
             _ = try await QuAPI.resetPwdSmsCode(mobile: mobile, captchaCode: captchaCode, captchaKey: captcha.key)
-            appState.toast("短信验证码已发送")
+            appState.toast(QuAPI.lastServerMessage ?? "短信验证码已发送")
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
@@ -808,7 +808,7 @@ struct BindPasswordView: View {
         defer { isBusy = false }
         do {
             _ = try await QuAPI.bindPassword(password: password, passwordAgain: passwordAgain)
-            appState.toast("密码设置成功")
+            appState.toast(QuAPI.lastServerMessage ?? "密码设置成功")
             appState.popToRoot()
         } catch {
             appState.toast(error.localizedDescription)

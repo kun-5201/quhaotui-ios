@@ -867,7 +867,7 @@ struct WithdrawView: View {
         do {
             _ = try await QuAPI.sendWithdrawSmsCode()
             smsCountdown.start(seconds: 60)
-            appState.toast("发送成功")
+            appState.toast(QuAPI.lastServerMessage ?? "发送成功")
         } catch {
             appState.toast(error.localizedDescription)
         }
@@ -919,9 +919,9 @@ struct WithdrawView: View {
                 code: codeText,
                 type: isRebate ? "2" : "1"
             )
-            // 未确认：withdrawBalance 成功时服务端 msg 在 APIClient 的解信封层被丢弃，
-            // QuAPI 只返回 data；data 是字符串时弹它，否则弹“提现成功”。
-            appState.toast(anyString(data) ?? "提现成功")
+            // 成功提示优先用服务端原话（QuAPI.lastServerMessage），
+            // 其次 data 是字符串时用它，都没有再用通用文案。
+            appState.toast(QuAPI.lastServerMessage ?? anyString(data) ?? "提现成功")
             await appState.refreshUserInfo()
             if isRebate {
                 await loadRebateIfNeeded()

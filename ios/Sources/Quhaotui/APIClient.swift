@@ -49,6 +49,11 @@ enum QuAPI {
     /// 登录后的 token：由 AuthStore 在登录/退出/启动时同步。
     static var token: String?
 
+    /// 最近一次成功响应的服务端 msg（信封里 code==200 时的 msg）。
+    /// 站方多处成功提示直接弹服务端原话（发短信验证码、提现、绑定密码等），
+    /// 解信封时把 msg 存下，调用方 toast 时优先用它，空时再用通用文案。
+    static var lastServerMessage: String?
+
     /// 表单编码用的严格字符集：urlQueryAllowed 会放过 `+`/`&`/`=`，
     /// 站方按 form 语义会把 `+` 当空格、把 `&`/`=` 当分隔符，
     /// 所以这里只放过字母数字和 -._~，其余全部 percent 编码。
@@ -99,6 +104,7 @@ enum QuAPI {
         let code = anyInt(json["code"])
         guard let code else { throw APIError.invalidResponse }
         if code == 200 {
+            lastServerMessage = anyString(json["msg"])
             return json["data"] ?? NSNull()
         }
         if code == -2000 {

@@ -285,7 +285,7 @@ struct HTMLText: View {
     private var attributed: AttributedString {
         if let data = html.data(using: .utf8),
            let parsed = try? AttributedString(
-               data,
+               data: data,
                options: AttributedString.DocumentReadingOptions(documentType: .html)
            ) {
             return parsed
