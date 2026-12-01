@@ -284,15 +284,78 @@ struct CaptchaImageView: View {
 
 // MARK: - HTML 正文（常见问题详情、协议弹窗）
 
+/// HTML 正文：文字段照常解析，`<img>` 单独用 AsyncImage 加载。
+/// 之前整段走 NSAttributedString 解析 HTML：它不加载远程图片，`<img>` 只剩
+/// 一个空附件，Text 显示成 [OBJ] 占位符——常见问题详情的教程图全是这样丢的
+/// （用户 2026-12-02 截图：每步后面的图都只剩 [OBJ]）。
+/// 改法：按 <img> 把 HTML 切成文字段和图片段，文字段仍用原来的解析，
+/// 图片段直接加载原地址（相对地址按站方根地址补全），失败显示“图片加载失败”，
+/// 不用网页容器套壳。协议弹窗是纯文字 HTML，无图，走同一路、显示不变。
 struct HTMLText: View {
     var html: String
 
     var body: some View {
-        Text(attributed)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                switch segment {
+                case .text(let part):
+                    Text(attributed(from: part))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                case .image(let url):
+                    RemoteHTMLImage(url: url)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var attributed: AttributedString {
+    private enum HTMLSegment {
+        case text(String)
+        case image(URL)
+    }
+
+    /// 按 <img src> 切段：文字段与图片段按原文顺序交错。
+    private var segments: [HTMLSegment] {
+        let pattern = "<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return [.text(html)]
+        }
+        let ns = html as NSString
+        let matches = regex.matches(in: html, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return [.text(html)] }
+        var result: [HTMLSegment] = []
+        var cursor = 0
+        for m in matches {
+            if m.range.location > cursor {
+                let text = ns.substring(with: NSRange(location: cursor, length: m.range.location - cursor))
+                if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    result.append(.text(text))
+                }
+            }
+            let src = ns.substring(with: m.range(at: 1))
+            if let url = absoluteImageURL(src) {
+                result.append(.image(url))
+            }
+            cursor = m.range.location + m.range.length
+        }
+        if cursor < ns.length {
+            let text = ns.substring(from: cursor)
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                result.append(.text(text))
+            }
+        }
+        return result.isEmpty ? [.text(html)] : result
+    }
+
+    /// 图片地址：绝对地址直接用，相对地址按站方根地址补全。
+    private func absoluteImageURL(_ src: String) -> URL? {
+        let trimmed = src.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if let url = URL(string: trimmed), url.scheme != nil { return url }
+        return URL(string: trimmed, relativeTo: URL(string: "https://helpuser.quhaotui.com/"))
+    }
+
+    private func attributed(from html: String) -> AttributedString {
         // AttributedString 的 data/html 初始化器在本 SDK 上解析不到
         // （编不过：expected 'localized:options:'），改走老牌的
         // NSAttributedString HTML 解析再转 AttributedString。
@@ -314,6 +377,40 @@ struct HTMLText: View {
             .replacingOccurrences(of: "&gt;", with: ">")
             .replacingOccurrences(of: "&quot;", with: "\"")
         return AttributedString(plain)
+    }
+}
+
+/// HTML 正文里的远程图：满宽按比例显示，加载中灰底占位，失败给文案。
+private struct RemoteHTMLImage: View {
+    var url: URL
+
+    var body: some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .empty:
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 120)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(8)
+            case .success(let image):
+                image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .cornerRadius(8)
+            case .failure:
+                Text("图片加载失败")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(8)
+            @unknown default:
+                EmptyView()
+            }
+        }
     }
 }
 

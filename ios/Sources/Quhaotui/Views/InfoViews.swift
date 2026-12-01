@@ -165,9 +165,8 @@ struct ProblemListView: View {
 //
 // 无接口：显示列表页传过来的 ProblemItem 的标题 + HTML 正文。
 // 正文是服务端下发的 HTML（含定宽图片/表格），HTMLText 渲染；解析失败显示去标签纯文本，绝不空白。
-// 注意（未验证，需真机看）：HTMLText 用 AttributedString 解析 HTML，
-// 正文里的远程图片能否正常加载尚未在真机上验证——若图片不显示，先看正文文字是否完整，
-// 再决定是否换渲染方式；这里不用网页容器、不编占位内容。
+// 图片（v1.0.7 修）：之前整段走 NSAttributedString 解析，远程图不加载、只剩 [OBJ]
+// 占位符；现在 HTMLText 按 <img> 切段，文字照常解析、图片单独用 AsyncImage 加载。
 
 struct ProblemDetailView: View {
     @EnvironmentObject var appState: AppState
