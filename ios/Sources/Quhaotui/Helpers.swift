@@ -283,12 +283,17 @@ struct HTMLText: View {
     }
 
     private var attributed: AttributedString {
+        // AttributedString 的 data/html 初始化器在本 SDK 上解析不到
+        // （编不过：expected 'localized:options:'），改走老牌的
+        // NSAttributedString HTML 解析再转 AttributedString。
         if let data = html.data(using: .utf8),
-           let parsed = try? AttributedString(
+           let ns = try? NSAttributedString(
                data: data,
-               options: AttributedString.DocumentReadingOptions(documentType: .html)
+               options: [.documentType: NSAttributedString.DocumentType.html,
+                         .characterEncoding: String.Encoding.utf8.rawValue],
+               documentAttributes: nil
            ) {
-            return parsed
+            return AttributedString(ns)
         }
         // 解析失败：去标签后当纯文本显示，绝不空白。
         let plain = html
