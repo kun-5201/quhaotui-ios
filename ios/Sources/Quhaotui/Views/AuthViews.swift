@@ -101,9 +101,10 @@ private struct CaptchaRow: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject var captcha: CaptchaState
     @Binding var code: String
+    @State private var showZoom = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             // 图文验证码字符是大写字母+数字（站方图里如 X52Q）；
             // iOS 键盘默认小写，输小写服务端不认，所以输入即转大写，
             // 键盘也直接弹大写字母盘，用户照图上看到的输就行。
@@ -113,14 +114,67 @@ private struct CaptchaRow: View {
                 .textInputAutocapitalization(.characters)
                 .keyboardType(.asciiCapable)
                 .disableAutocorrection(true)
+            // 图放大约 1.2 倍：原图 120×40，字符重叠、干扰线多，小图很难认清；
+            // 点图换一张，点放大镜放大看。图一换就清空输入框——
+            // 旧码对不上新图，留着只会让用户反复拿旧码去试新图。
             CaptchaImageView(imageString: captcha.image) {
-                Task { await captcha.refresh(appState: appState) }
+                Task { code = ""; await captcha.refresh(appState: appState) }
             }
-            .frame(width: 110, height: 44)
+            .frame(width: 132, height: 44)
             .background(Color(.secondarySystemBackground))
             .cornerRadius(8)
             .onTapGesture {
-                Task { await captcha.refresh(appState: appState) }
+                Task { code = ""; await captcha.refresh(appState: appState) }
+            }
+            Button {
+                showZoom = true
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .font(.title3)
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("放大验证码")
+        }
+        .sheet(isPresented: $showZoom) {
+            CaptchaZoomSheet(captcha: captcha, code: $code)
+        }
+    }
+}
+
+/// 验证码放大页：图放大看清，换一张后自动清空输入框。
+@MainActor
+private struct CaptchaZoomSheet: View {
+    @EnvironmentObject var appState: AppState
+    @ObservedObject var captcha: CaptchaState
+    @Binding var code: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                CaptchaImageView(imageString: captcha.image) {
+                    Task { code = ""; await captcha.refresh(appState: appState) }
+                }
+                .frame(width: 300, height: 100)
+                .background(Color(.secondarySystemBackground))
+                .cornerRadius(12)
+                Text("照图上的字符输入，大写字母加数字")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                Button("换一张") {
+                    Task { code = ""; await captcha.refresh(appState: appState) }
+                }
+                .buttonStyle(.borderedProminent)
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("验证码")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                }
             }
         }
     }
@@ -331,6 +385,7 @@ struct LoginView: View {
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
@@ -380,6 +435,7 @@ struct LoginView: View {
             // 登录失败即刷新图文验证码（站方 code 203 的处理；
             // QuAPI 对一切非 200 都抛错，203 无法单独区分，故失败都刷新）。
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
@@ -446,6 +502,7 @@ struct RegisterView: View {
         .navigationTitle("注册")
         .navigationBarTitleDisplayMode(.inline)
         .task {
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
         .sheet(isPresented: $showAgreement) {
@@ -476,6 +533,7 @@ struct RegisterView: View {
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
@@ -534,6 +592,7 @@ struct RegisterView: View {
         } catch {
             // 注册失败即刷新图文验证码（站方 code 203 的处理，同登录页）。
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
@@ -600,6 +659,7 @@ struct ForgetPasswordView: View {
         .navigationTitle("忘记密码")
         .navigationBarTitleDisplayMode(.inline)
         .task {
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
         .alert("提示", isPresented: $showSuccess) {
@@ -627,6 +687,7 @@ struct ForgetPasswordView: View {
         } catch {
             smsCountdown.stop()
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
@@ -670,6 +731,7 @@ struct ForgetPasswordView: View {
         } catch {
             // 失败即刷新图文验证码（站方 code 203 的处理，同登录页）。
             appState.toast(error.localizedDescription)
+            captchaCode = ""
             await captcha.refresh(appState: appState)
         }
     }
