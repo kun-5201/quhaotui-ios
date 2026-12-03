@@ -538,6 +538,9 @@ struct HomeView: View {
     // MARK: - 广告弹窗（每天只弹一次）
 
     private func loadAds() async {
+        // 广告弹窗是首页的东西：未登录不拉；登录失效后 initialLoad 的尾巴跑到
+        // 这里也直接返回，不要在登录页上拉广告。
+        guard appState.auth.isLoggedIn else { return }
         let today = todayString()
         if UserDefaults.standard.string(forKey: "AdtimeDay") == today { return }
         do {
@@ -552,6 +555,11 @@ struct HomeView: View {
             UserDefaults.standard.set(today, forKey: "AdtimeDay")
             activeSheet = .ads
         } catch {
+            // 任务取消不是失败：首页消失（退出登录/登录失效切回登录页）时会取消
+            // 正在跑的请求，取消了就静默结束，不要把 "cancelled" 当错误弹 toast
+            // 到登录页上（用户 2026-12-04 截图）。
+            if Task.isCancelled { return }
+            if (error as? URLError)?.code == .cancelled { return }
             // 广告弹窗拉不到不阻塞首页；不静默吞错，在汇报里如实列出。
             if isSessionExpired(error) { return }
             appState.toast("广告加载失败（/public/helpAdLists）：\(error.localizedDescription)")
