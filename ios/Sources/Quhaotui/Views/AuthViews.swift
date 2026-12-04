@@ -320,10 +320,18 @@ struct LoginView: View {
         }
     }
 
-    /// 每 2 秒从 WebView 的 localStorage 里取 token；读到就登录成功。
+    /// 每 2 秒从 WebView 的 localStorage 里取 token；读到先问一次服务端，
+    /// 校验通过才算登录成功。
     /// 分支按站方自己的跳转判断：#/bindPassword → 绑定密码；#/statistics →
     /// 代理统计页；其余（#/home）直接进首页。ContentView 见 isLoggedIn 为真
     /// 自动切到首页，这里不用 dismiss。
+    ///
+    /// 一定要先校验（v1.0.9 修“一直闪屏无法登录”）：站方 token 会过期，
+    /// 过期后 WebView 的 localStorage 里还留着旧 token。旧版读到就直接存、
+    /// 直接进首页，首页一调接口就 -2000 退出登录、回登录页、又读到旧 token、
+    /// 又进首页……登录页和首页来回切，就是闪屏。校验不过（-2000）就把旧
+    /// token 从 WebView 里清掉，留在登录页让用户重登；网络错误不清除，
+    /// 只当这次没读到，等下一轮。
     private func checkLoginFromWebView() async -> Bool {
         guard !didSucceed, let webView = webViewBox.webView else { return false }
         let token: String? = await withCheckedContinuation { continuation in
@@ -332,6 +340,16 @@ struct LoginView: View {
             }
         }
         guard let token, !token.isEmpty else { return false }
+        QuAPI.token = token
+        do {
+            _ = try await QuAPI.getUserInfo()
+        } catch {
+            QuAPI.token = nil
+            if let apiError = error as? APIError, case .sessionExpired = apiError {
+                await clearWebViewToken(webView)
+            }
+            return false
+        }
         didSucceed = true
         let url = webView.url?.absoluteString ?? ""
         let _ = appState.auth.applyLoginData(["token": token])
@@ -342,6 +360,15 @@ struct LoginView: View {
             appState.agentLanding = true
         }
         return true
+    }
+
+    /// 把过期 token 从 WebView 的 localStorage 里清掉，避免下一轮又读到它。
+    private func clearWebViewToken(_ webView: WKWebView) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            webView.evaluateJavaScript("localStorage.removeItem('token')") { _, _ in
+                continuation.resume()
+            }
+        }
     }
 }
 
